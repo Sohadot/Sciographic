@@ -1,36 +1,41 @@
 # VIS-013 — Quality assurance and publication verification
 
-Status: **pre-deployment QA completed in the repository. Live social previews NOT yet verified** (the site is not published).
+Current version: **v1.1** (typographic correction). Status: **pre-deployment QA completed in the repository.
+Live social previews NOT yet verified** (the site is not published).
 
-## 1. Technical quality (verified 2026-12-07)
+## 1. Technical quality (verified 2026-12-07, v1.1)
 
 | Check | Result |
 |---|---|
-| Format (magic bytes, `file`, Pillow decode) | JPEG/JFIF 1.01, progressive, 3 components — decodes without error |
+| Format (magic bytes, `file`, Pillow decode) | JPEG/JFIF 1.01, progressive, 3 components, 4:4:4; decodes without error |
 | Dimensions | 1200 × 630 (1.905:1; target ≈ 1.91:1) |
 | MIME type to serve | `image/jpeg` (matches `og:image:type`) |
-| File size | 197,174 bytes (< 500 KB) |
+| File size | 197,206 bytes (< 500 KB) |
 | Embedded metadata | None (no EXIF/XMP/ICC/comment segments) |
-| Stored as real Git binary | Yes — no LFS (`.gitattributes` marks `*.jpg`/`*.png` as `binary` only), not Base64, not an external URL |
-| Checksums | Match `design/social/VIS-013.sha256` (`sha256sum -c`) |
+| Stored as real Git binary | Yes: no LFS (`.gitattributes` marks `*.jpg`/`*.png` as `binary` only), not Base64, not an external URL |
+| Checksums | All three files match `design/social/VIS-013.sha256` (`sha256sum -c`) |
+| Original master preserved | `archive/visuals/VIS-013-master.png` unchanged (SHA-256 `dec51a82…aae4`, as in v1.0) |
+| Reproducibility | Both scripts re-run: v1.1 master and derivative reproduced with 0 pixel difference |
 | Metadata references | All three image URLs in `sciographic-head-meta.html` point to `/assets/og/sciographic-social-v1.jpg`; no stale `.png` reference |
-| Overwrite protection | The SVG rendering job writes only to `build/` (CI artifact); the checksum job fails on any change to the approved files |
-| Runtime dependencies | None added |
+| Deployment isolation | `deploy/assemble-public.sh` → `dist/` contains only `assets/og/sciographic-social-v1.jpg`; forbidden paths rejected (tested with archive/, design/, docs/, build/, `..`, globs) |
+| Overwrite protection | The SVG rendering job writes only to `build/` (CI artifact, git-ignored); the checksum job fails on any change to the approved files |
+| Runtime dependencies | None added (numpy/Pillow are CI-only, for the reproducibility job) |
 
-## 2. Visual quality (verified 2026-12-07)
+## 2. Visual quality (verified 2026-12-07, v1.1)
 
 | Check | Result |
 |---|---|
-| Fidelity to approved artwork | PSNR 45.7 dB vs lossless resample; max 30 × 30 px block mean-colour deviation 0.54 / 255; global mean RGB (16.8, 63.3, 86.4) identical to the master within 0.1 |
-| Composition | Full height kept; only 0.33 % of width cropped (edge background). Geometry, light beam and illumination point unchanged |
-| Typography legibility | Domain wordmark, serif title and sans subtitle crisp at 1:1; all three readable at 360 px feed width |
-| Colour integrity | 4:4:4 encoding — no chroma bleeding on orchid/lilac edges |
+| Spelling throughout the artwork | All five text lines are correct: "SCIOGRAPHIC.COM" / "Sciographic —" / "The Intelligence of Indirect Evidence" / "Exploring the relationship between" / "light, shadow, structure and intelligence." |
+| Correction seamlessness | Inspected at 1:1, 4× nearest-neighbour, and with a 6–8× contrast stretch of the background. The inserted "l" is the artwork's own glyph (rim and anti-aliasing included), letter spacing matches the font's other stem pairs (6 px), and there are no ghosts, halos, seams or grain discontinuities at the old glyph positions. Evidence: `archive/visuals/qa/VIS-013-v1.1-correction-detail.png` |
+| Fidelity to approved composition | Master: 0.66 % of pixels changed, all inside the subtitle line's box. Derivative vs v1.0: PSNR 96.3 dB outside the subtitle line. Geometry, light beams, illumination, colours and the other text unchanged |
+| Line centring | v1.1 line centre x = 1388.0 versus 1387.5 in v1.0 (master pixels) |
+| Typography legibility | Domain wordmark, serif title and sans subtitle crisp at 1:1; all readable at 360 px feed width |
+| Colour integrity | 4:4:4 encoding, so no chroma bleeding on the orchid/lilac edges; colour chunks preserved in the master |
 | Compression artifacts | None visible at 1:1 in gradients, beams or type |
-| Safe margins | Text bounding box: x 372–840, y 42–600. Top 42 px, bottom 30 px, sides ≥ 360 px. All text lies inside the centred 630 × 630 square, so square thumbnails (WhatsApp, Telegram) keep it |
-| Mobile scale | See `archive/visuals/qa/VIS-013-qa-mobile-and-square.jpg` |
-| Side-by-side | See `archive/visuals/qa/VIS-013-qa-master-vs-derivative.jpg` |
+| Safe margins | Title top at y 42; subtitle bottom at y 600 (30 px margin); text x 372–840. All text lies inside the centred 630 × 630 square, so square thumbnails (WhatsApp, Telegram) keep it |
+| Mobile scale | `archive/visuals/qa/VIS-013-v1.1-qa-mobile-and-square.jpg` |
+| Side-by-side v1.0 / v1.1 | `archive/visuals/qa/VIS-013-v1.1-qa-v1.0-vs-v1.1-derivative.jpg` |
 
-Known issue (not altered, owner decision): artwork text reads "inteligence".
 Observation: the bottom margin (30 px, 4.8 %) is the tightest edge; it remains inside every major platform's 1.91:1 frame.
 
 ## 3. Publication verification procedure (to perform after deployment)
@@ -41,9 +46,10 @@ Prerequisites: homepage published with `sciographic-head-meta.html` in its initi
 ### 3.1 Server checks
 
 ```sh
-curl -sSI https://sciographic.com/assets/og/sciographic-social-v1.jpg   # expect: HTTP 200, content-type: image/jpeg, content-length: 197174
-curl -sS https://sciographic.com/assets/og/sciographic-social-v1.jpg | sha256sum   # expect ad75bc2f…5101
+curl -sSI https://sciographic.com/assets/og/sciographic-social-v1.jpg   # expect: HTTP 200, content-type: image/jpeg, content-length: 197206
+curl -sS https://sciographic.com/assets/og/sciographic-social-v1.jpg | sha256sum   # expect 783d40cb…d0ae
 curl -sS https://sciographic.com/ | grep -E 'og:|twitter:|canonical'               # metadata present in initial HTML
+for p in archive/visuals/VIS-013-master.png design/social/README.md docs/provenance/VISUAL-ASSET-PROVENANCE-REGISTER.md; do curl -s -o /dev/null -w "%{http_code} $p\n" https://sciographic.com/$p; done   # expect 404 for each (deployment isolation)
 curl -sS https://sciographic.com/robots.txt                                        # must not disallow / or /assets/og/
 # Crawler user agents must also receive 200 (no Cloudflare challenge / bot block / auth):
 for ua in facebookexternalhit/1.1 LinkedInBot/1.0 Twitterbot/1.0 WhatsApp/2 TelegramBot; do
