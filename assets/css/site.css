@@ -100,6 +100,7 @@ cite { font-style: italic; }
   border-bottom: 1px solid var(--rule);
 }
 @supports (backdrop-filter: blur(1px)) { .site-header { background: rgb(28 44 48 / .78); backdrop-filter: blur(10px); } }
+body.nav-open .site-header { backdrop-filter: none; background: var(--ocean); }
 .header-inner {
   width: min(100% - 2 * var(--gutter), var(--wide)); margin-inline: auto;
   min-height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
