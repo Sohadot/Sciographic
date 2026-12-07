@@ -14,7 +14,14 @@ Cloudflare Pages from publishing files, so isolation is enforced by building a d
 CI (`.github/workflows/social-card.yml`, job `deployment-isolation`) runs the assembly on every relevant change
 and fails if `archive/`, `design/`, `docs/`, `build/`, `deploy/` or `.github/` appear in `dist/`.
 
-Current public artifact: `dist/assets/og/sciographic-social-v1.jpg` only (the homepage does not exist yet).
+Current public artifact: the single-page site — `index.html`, `robots.txt`, `sitemap.xml`, favicons,
+`assets/css/`, `assets/js/`, the self-hosted fonts with their OFL licence texts, the hero images under `assets/img/`,
+the approved social image `assets/og/sciographic-social-v1.jpg`, and `_headers` (Cloudflare Pages response headers:
+a strict Content-Security-Policy with no inline script or style, `nosniff`, referrer and permissions policies, cache lifetimes).
+
+CI job `site-checks` validates `dist/index.html`, confirms that every local reference (including CSS `url()`s and
+in-page anchors) resolves inside `dist/`, that the Open Graph / X metadata in the initial HTML points to the approved
+1200×630 image, and that the JSON-LD parses.
 
 ## Platform settings to use when publication is authorised (not applied — no deployment is authorised now)
 
