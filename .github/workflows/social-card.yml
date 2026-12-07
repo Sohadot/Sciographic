@@ -1,0 +1,26 @@
+name: Render social card
+on:
+  pull_request:
+    paths:
+      - 'design/social/**'
+      - '.github/workflows/social-card.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install renderer
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin fonts-dejavu-core
+      - name: Render PNG
+        run: |
+          mkdir -p assets/og
+          rsvg-convert -w 1200 -h 630 design/social/sciographic-social-v1.svg -o assets/og/sciographic-social-v1.png
+          python3 -c "import struct,pathlib; p=pathlib.Path('assets/og/sciographic-social-v1.png'); b=p.read_bytes(); assert b[:8]==bytes.fromhex('89504e470d0a1a0a'); assert struct.unpack('>II',b[16:24])==(1200,630); assert len(b)<5_000_000; print(len(b))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sciographic-social-v1
+          path: assets/og/sciographic-social-v1.png
+          if-no-files-found: error
