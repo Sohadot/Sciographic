@@ -6,6 +6,14 @@ on:
       - 'archive/visuals/**'
       - 'design/social/**'
       - 'deploy/**'
+      - 'index.html'
+      - 'assets/**'
+      - 'robots.txt'
+      - 'sitemap.xml'
+      - 'favicon.svg'
+      - 'favicon-32.png'
+      - 'apple-touch-icon.png'
+      - '_headers'
       - '.gitignore'
       - '.github/workflows/social-card.yml'
   workflow_dispatch:
@@ -88,6 +96,62 @@ jobs:
           test "$(find dist -type f | wc -l)" -eq "$(grep -cv '^[[:space:]]*\(#\|$\)' deploy/public-allowlist.txt)"
           test -f dist/assets/og/sciographic-social-v1.jpg
           cmp dist/assets/og/sciographic-social-v1.jpg assets/og/sciographic-social-v1.jpg
+
+  site-checks:
+    # The homepage as shipped from dist/: valid HTML, every local reference resolves inside dist/,
+    # social metadata in the initial HTML points to the approved image, structured data parses.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble public artifact
+        run: sh deploy/assemble-public.sh
+      - name: Validate HTML
+        run: npx --yes html-validate@11.27.0 dist/index.html
+      - name: Local references, social metadata and structured data
+        run: |
+          python3 - <<'PY'
+          import html.parser, json, pathlib, re, urllib.parse
+          root = pathlib.Path('dist'); page = (root / 'index.html').read_text(encoding='utf-8')
+          class P(html.parser.HTMLParser):
+              def __init__(s):
+                  super().__init__(); s.refs, s.ids, s.meta, s.ld, s._ld = [], set(), {}, [], False
+              def handle_starttag(s, tag, a):
+                  a = dict(a)
+                  if 'id' in a: s.ids.add(a['id'])
+                  for k in ('href', 'src', 'srcset'):
+                      if a.get(k): s.refs += [x.strip().split(' ')[0] for x in a[k].split(',')] if k == 'srcset' else [a[k]]
+                  if tag == 'meta' and (a.get('property') or a.get('name')): s.meta[a.get('property') or a.get('name')] = a.get('content')
+                  s._ld = tag == 'script' and a.get('type') == 'application/ld+json'
+              def handle_data(s, d):
+                  if s._ld: s.ld.append(d)
+              def handle_endtag(s, tag): s._ld = False
+          p = P(); p.feed(page)
+          bad = []
+          for r in p.refs:
+              u = urllib.parse.urlparse(r)
+              if u.scheme in ('http', 'https', 'mailto'):
+                  if u.netloc == 'sciographic.com' and u.path not in ('', '/') and not (root / u.path.lstrip('/')).is_file(): bad.append(r)
+                  continue
+              if r.startswith('#'):
+                  if r[1:] and r[1:] not in p.ids: bad.append(r)
+                  continue
+              if not (root / u.path.lstrip('/')).is_file(): bad.append(r)
+          css = (root / 'assets/css/site.css').read_text()
+          bad += [m for m in re.findall(r'url\("?([^")]+)', css) if not (root / m.lstrip('/')).is_file()]
+          assert not bad, f'unresolved references: {bad}'
+          img = 'https://sciographic.com/assets/og/sciographic-social-v1.jpg'
+          m = p.meta
+          assert m['og:image'] == img and m['twitter:image'] == img, 'social image'
+          assert m['og:image:width'] == '1200' and m['og:image:height'] == '630' and m['og:image:type'] == 'image/jpeg'
+          assert m['og:url'] == 'https://sciographic.com/' and m['twitter:card'] == 'summary_large_image'
+          assert '<link rel="canonical" href="https://sciographic.com/">' in page
+          for block in p.ld: json.loads(block)
+          assert p.ld, 'structured data missing'
+          print('OK', len(p.refs), 'references,', len(p.ids), 'ids,', len(p.ld), 'JSON-LD block(s)')
+          PY
 
   render-svg-alternative:
     # Historical vector alternative only. Output is a CI artifact under build/,
