@@ -3,5 +3,6 @@
 *.jpeg binary
 *.png binary
 
-# Archival masters and QA evidence are not part of any exported or deployed site tree.
+# Archival masters and QA evidence are excluded from `git archive` exports. This does NOT control
+# GitHub Pages or Cloudflare Pages; deployment isolation is enforced by deploy/public-allowlist.txt -> dist/.
 archive/** export-ignore
