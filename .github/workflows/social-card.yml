@@ -1,0 +1,109 @@
+name: VIS-013 social identity
+on:
+  pull_request:
+    paths:
+      - 'assets/og/**'
+      - 'archive/visuals/**'
+      - 'design/social/**'
+      - 'deploy/**'
+      - '.gitignore'
+      - '.github/workflows/social-card.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-approved-image:
+    # Guards the owner-approved raster: any change to either file fails this job
+    # until design/social/VIS-013.sha256 and the provenance register are updated deliberately.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify SHA-256 checksums (v1.1 derivative, v1.1 master, original v1.0 master)
+        run: sha256sum -c design/social/VIS-013.sha256
+      - name: Verify JPEG format, dimensions and absence of metadata segments
+        run: |
+          python3 - <<'PY'
+          import pathlib, struct
+          b = pathlib.Path('assets/og/sciographic-social-v1.jpg').read_bytes()
+          assert b[:2] == b'\xff\xd8', 'not a JPEG (or an LFS pointer)'
+          i, size, markers = 2, None, []
+          while i < len(b):
+              assert b[i] == 0xFF, f'bad marker at {i}'
+              m = b[i + 1]; markers.append(m)
+              if m == 0xDA: break
+              ln = struct.unpack('>H', b[i + 2:i + 4])[0]
+              if m in (0xC0, 0xC1, 0xC2):
+                  h, w = struct.unpack('>HH', b[i + 5:i + 9]); size = (w, h)
+              i += 2 + ln
+          assert size == (1200, 630), size
+          assert not any(m in (0xE1, 0xE2, 0xFE) for m in markers), 'EXIF/ICC/comment present'
+          assert len(b) < 500_000, len(b)
+          print('OK', size, len(b), 'bytes')
+          PY
+      - name: Verify metadata snippet references the approved image
+        run: |
+          f=design/social/sciographic-head-meta.html
+          test "$(grep -c 'https://sciographic.com/assets/og/sciographic-social-v1.jpg' $f)" -eq 3
+          grep -q 'og:image:type" content="image/jpeg"' $f
+          grep -q 'og:image:width" content="1200"' $f
+          grep -q 'og:image:height" content="630"' $f
+          ! grep -q 'sciographic-social-v1.png' $f
+
+  reproduce-v1-1:
+    # Re-derives the v1.1 master from the untouched original master, and the JPEG from the v1.1 master,
+    # and compares decoded pixels with the committed files.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install pinned image libraries
+        run: pip install numpy==2.5.3 pillow==13.0.0
+      - name: Reproduce v1.1 typographic correction and derivative
+        run: |
+          mkdir -p build
+          python3 design/social/tools/vis013_v1_1_correct_typography.py archive/visuals/VIS-013-master.png build/v1.1-master.png
+          python3 design/social/tools/vis013_make_derivative.py archive/visuals/VIS-013-v1.1-master.png build/derivative.jpg
+          python3 - <<'PY'
+          import numpy as np
+          from PIL import Image
+          def px(p): return np.asarray(Image.open(p)).astype(int)
+          d1 = np.abs(px('build/v1.1-master.png') - px('archive/visuals/VIS-013-v1.1-master.png')).max()
+          d2 = np.abs(px('build/derivative.jpg') - px('assets/og/sciographic-social-v1.jpg')).max()
+          print('max pixel difference: master', d1, '| derivative', d2)
+          assert d1 <= 1 and d2 <= 1
+          PY
+
+  deployment-isolation:
+    # The public artifact is assembled from deploy/public-allowlist.txt only; archive/, design/, docs/, build/ never ship.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble public artifact from allowlist
+        run: sh deploy/assemble-public.sh
+      - name: Verify exclusions
+        run: |
+          for d in archive design docs build deploy .github; do test ! -e "dist/$d" || { echo "dist/$d must not exist"; exit 1; }; done
+          test "$(find dist -type f | wc -l)" -eq "$(grep -cv '^[[:space:]]*\(#\|$\)' deploy/public-allowlist.txt)"
+          test -f dist/assets/og/sciographic-social-v1.jpg
+          cmp dist/assets/og/sciographic-social-v1.jpg assets/og/sciographic-social-v1.jpg
+
+  render-svg-alternative:
+    # Historical vector alternative only. Output is a CI artifact under build/,
+    # never assets/og/, so it cannot overwrite the approved social image.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install renderer
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin fonts-dejavu-core
+      - name: Render PNG
+        run: |
+          mkdir -p build
+          rsvg-convert -w 1200 -h 630 design/social/sciographic-social-v1.svg -o build/sciographic-social-v1-svg-alternative.png
+          python3 -c "import struct,pathlib; p=pathlib.Path('build/sciographic-social-v1-svg-alternative.png'); b=p.read_bytes(); assert b[:8]==bytes.fromhex('89504e470d0a1a0a'); assert struct.unpack('>II',b[16:24])==(1200,630); print(len(b))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sciographic-social-v1-svg-alternative
+          path: build/sciographic-social-v1-svg-alternative.png
+          if-no-files-found: error
