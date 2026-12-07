@@ -1,0 +1,6 @@
+# Sciographic.com — public deployment allowlist.
+# ONLY the paths listed here are copied into the deployment output directory (dist/).
+# One repository-relative file path per line. Directories and globs are not accepted.
+# Never list anything under archive/, design/, docs/, build/, deploy/ or .github/.
+# Add the homepage (e.g. index.html) here when it exists.
+assets/og/sciographic-social-v1.jpg

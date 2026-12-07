@@ -5,6 +5,8 @@ on:
       - 'assets/og/**'
       - 'archive/visuals/**'
       - 'design/social/**'
+      - 'deploy/**'
+      - '.gitignore'
       - '.github/workflows/social-card.yml'
   workflow_dispatch:
 permissions:
@@ -16,7 +18,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Verify SHA-256 checksums (approved derivative and archival master)
+      - name: Verify SHA-256 checksums (v1.1 derivative, v1.1 master, original v1.0 master)
         run: sha256sum -c design/social/VIS-013.sha256
       - name: Verify JPEG format, dimensions and absence of metadata segments
         run: |
@@ -46,6 +48,46 @@ jobs:
           grep -q 'og:image:width" content="1200"' $f
           grep -q 'og:image:height" content="630"' $f
           ! grep -q 'sciographic-social-v1.png' $f
+
+  reproduce-v1-1:
+    # Re-derives the v1.1 master from the untouched original master, and the JPEG from the v1.1 master,
+    # and compares decoded pixels with the committed files.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install pinned image libraries
+        run: pip install numpy==2.5.3 pillow==13.0.0
+      - name: Reproduce v1.1 typographic correction and derivative
+        run: |
+          mkdir -p build
+          python3 design/social/tools/vis013_v1_1_correct_typography.py archive/visuals/VIS-013-master.png build/v1.1-master.png
+          python3 design/social/tools/vis013_make_derivative.py archive/visuals/VIS-013-v1.1-master.png build/derivative.jpg
+          python3 - <<'PY'
+          import numpy as np
+          from PIL import Image
+          def px(p): return np.asarray(Image.open(p)).astype(int)
+          d1 = np.abs(px('build/v1.1-master.png') - px('archive/visuals/VIS-013-v1.1-master.png')).max()
+          d2 = np.abs(px('build/derivative.jpg') - px('assets/og/sciographic-social-v1.jpg')).max()
+          print('max pixel difference: master', d1, '| derivative', d2)
+          assert d1 <= 1 and d2 <= 1
+          PY
+
+  deployment-isolation:
+    # The public artifact is assembled from deploy/public-allowlist.txt only; archive/, design/, docs/, build/ never ship.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble public artifact from allowlist
+        run: sh deploy/assemble-public.sh
+      - name: Verify exclusions
+        run: |
+          for d in archive design docs build deploy .github; do test ! -e "dist/$d" || { echo "dist/$d must not exist"; exit 1; }; done
+          test "$(find dist -type f | wc -l)" -eq "$(grep -cv '^[[:space:]]*\(#\|$\)' deploy/public-allowlist.txt)"
+          test -f dist/assets/og/sciographic-social-v1.jpg
+          cmp dist/assets/og/sciographic-social-v1.jpg assets/og/sciographic-social-v1.jpg
 
   render-svg-alternative:
     # Historical vector alternative only. Output is a CI artifact under build/,
