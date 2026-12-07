@@ -1,0 +1,7 @@
+# Raster assets are stored as ordinary Git binaries (no Git LFS, no text conversion).
+*.jpg binary
+*.jpeg binary
+*.png binary
+
+# Archival masters and QA evidence are not part of any exported or deployed site tree.
+archive/** export-ignore
