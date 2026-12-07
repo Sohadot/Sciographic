@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<title>Sciographic — The Intelligence of Indirect Evidence</title>
+<desc>Orchid light crosses a mineral teal architectural space, revealing a translucent geometric reconstruction.</desc>
+<defs>
+<linearGradient id="bg" x2="1" y2="1"><stop stop-color="#1C2C30"/><stop offset=".55" stop-color="#293D40"/><stop offset="1" stop-color="#142326"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#E6E5DD" stop-opacity=".95"/><stop offset=".24" stop-color="#B39BC8" stop-opacity=".7"/><stop offset="1" stop-color="#B39BC8" stop-opacity="0"/></radialGradient>
+<linearGradient id="beam"><stop stop-color="#B39BC8" stop-opacity=".05"/><stop offset=".75" stop-color="#B39BC8" stop-opacity=".65"/><stop offset="1" stop-color="#E6E5DD"/></linearGradient>
+<linearGradient id="out"><stop stop-color="#E6E5DD" stop-opacity=".8"/><stop offset="1" stop-color="#B39BC8" stop-opacity=".03"/></linearGradient>
+<linearGradient id="face" x2="0" y2="1"><stop stop-color="#62777A" stop-opacity=".45"/><stop offset="1" stop-color="#1C2C30" stop-opacity=".2"/></linearGradient>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<path d="M0 0H1200L760 275 0 210Z" fill="#1C2C30" opacity=".55"/>
+<path d="M0 630V465L600 282 1200 630Z" fill="#142326" opacity=".65"/>
+<path d="M0 450L600 275 600 327 0 590Z" fill="url(#beam)"/>
+<path d="M600 275L1200 55V165L600 327Z" fill="url(#out)"/>
+<path d="M600 327L1200 390V505Z" fill="url(#out)" opacity=".45"/>
+<ellipse cx="600" cy="300" rx="220" ry="170" fill="url(#glow)" opacity=".55"/>
+<g fill="url(#face)" stroke="#B39BC8" stroke-width="1.3" stroke-linejoin="round">
+<path d="M435 230L615 135 760 205 580 300Z"/>
+<path d="M435 230L580 300V430L435 360Z"/>
+<path d="M580 300L760 205V335L580 430Z"/>
+</g>
+<g fill="none" stroke="#B4C3C3" stroke-width="1" opacity=".62">
+<path d="M435 360L615 265 760 335M615 135V265"/>
+<path d="M500 195L680 100 825 170V300L645 395 500 325Z M500 195L645 265 825 170M645 265V395M680 100V230L825 300M500 325L680 230"/>
+<path d="M580 115V455M365 300H890" stroke-dasharray="3 7"/>
+</g>
+<path d="M590 280L610 270V320L590 330Z" fill="#E6E5DD"/>
+<g text-anchor="middle">
+<text x="600" y="79" font-family="DejaVu Sans,sans-serif" font-weight="700" font-size="46" letter-spacing="1" fill="#E6E5DD">SCIOGRAPHIC.COM</text>
+<text x="600" y="490" font-family="DejaVu Serif,serif" font-size="35" fill="#E6E5DD">Reading structure from shadow.</text>
+<text x="600" y="537" font-family="DejaVu Serif,serif" font-size="27" fill="#B39BC8">The Intelligence of Indirect Evidence</text>
+<text x="600" y="578" font-family="DejaVu Sans,sans-serif" font-size="15" letter-spacing="3" fill="#B4C3C3">THE ARCHITECTURE OF THE UNSEEN</text>
+</g>
+<path d="M50 105H1150M50 603H1150" stroke="#62777A" opacity=".5"/>
+</svg>
