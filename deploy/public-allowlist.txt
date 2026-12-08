@@ -84,3 +84,15 @@ assets/images/collection/vis-009a-sculpting-with-light-800.avif
 assets/images/collection/vis-009a-sculpting-with-light-800.webp
 assets/images/collection/vis-009a-sculpting-with-light-1065.avif
 assets/images/collection/vis-009a-sculpting-with-light-1065.webp
+assets/images/collection/vis-007a-emerging-order-480.avif
+assets/images/collection/vis-007a-emerging-order-480.webp
+assets/images/collection/vis-007a-emerging-order-800.avif
+assets/images/collection/vis-007a-emerging-order-800.webp
+assets/images/collection/vis-007a-emerging-order-1080.avif
+assets/images/collection/vis-007a-emerging-order-1080.webp
+assets/images/collection/vis-010-hidden-geometry-480.avif
+assets/images/collection/vis-010-hidden-geometry-480.webp
+assets/images/collection/vis-010-hidden-geometry-800.avif
+assets/images/collection/vis-010-hidden-geometry-800.webp
+assets/images/collection/vis-010-hidden-geometry-1080.avif
+assets/images/collection/vis-010-hidden-geometry-1080.webp

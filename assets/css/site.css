@@ -456,7 +456,7 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--orchid);
 .t-works--asym-rev { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 .t-works--asym-rev .work--minor { margin-top: clamp(3rem, 9vw, 8rem); }
 .work { margin: 0; }
-.work img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; background: var(--deep); }
+.work img { display: block; width: 100%; height: auto; background: var(--deep); }
 .work figcaption { display: flex; flex-direction: column; gap: .3rem; margin-top: 1rem; max-width: 34rem; }
 .t-works--single .work { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(1.5rem, 3vw, 3rem); align-items: end; }
 .t-works--single figcaption { margin: 0; padding-bottom: .5rem; }
