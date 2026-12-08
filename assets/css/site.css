@@ -433,8 +433,7 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--orchid);
 .collection-kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--orchid); margin-bottom: 1rem; }
 .collection-title { font-size: var(--step-3); font-weight: 300; letter-spacing: .01em; margin-bottom: 1.2rem; }
 .collection-lines { font-size: var(--step-1); line-height: 1.5; color: var(--ivory); margin-bottom: 1rem; }
-.collection-statement { font-style: italic; color: var(--orchid); margin-bottom: 1.2rem; }
-.collection-note { font-family: var(--mono); font-size: var(--step--1); line-height: 1.65; color: var(--ink-2); margin: 0; padding-left: 1rem; border-left: 1px solid var(--rule-strong); max-width: 38rem; }
+.collection-statement { font-style: italic; color: var(--orchid); margin: 0; }
 
 .territories { list-style: none; margin: 0; padding: 0; counter-reset: t; }
 .territory { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0 1rem; padding-block: clamp(2.2rem, 4vw, 3.5rem); border-top: 1px solid var(--rule); }
@@ -461,7 +460,6 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--orchid);
 .work figcaption { display: flex; flex-direction: column; gap: .3rem; margin-top: 1rem; max-width: 34rem; }
 .t-works--single .work { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(1.5rem, 3vw, 3rem); align-items: end; }
 .t-works--single figcaption { margin: 0; padding-bottom: .5rem; }
-.w-id { font-family: var(--mono); font-size: .6875rem; letter-spacing: .16em; color: var(--orchid); }
 .w-title { font-family: var(--serif); font-size: var(--step-1); line-height: 1.25; color: var(--ivory); }
 .w-caption { font-style: italic; color: var(--mist); line-height: 1.45; }
 .w-note { font-size: var(--step--1); line-height: 1.55; color: var(--ink-2); margin-top: .35rem; }
