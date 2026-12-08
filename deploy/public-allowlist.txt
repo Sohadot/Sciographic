@@ -4,6 +4,7 @@
 # Never list anything under archive/, design/, docs/, build/, deploy/ or .github/.
 
 # Page and discovery
+CNAME
 index.html
 robots.txt
 sitemap.xml
