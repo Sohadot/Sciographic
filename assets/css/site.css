@@ -429,9 +429,16 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--orchid);
 .t-node circle { fill: var(--teal); stroke: var(--ivory); stroke-width: 1.3; }
 .t-label text { font-family: var(--serif); font-size: 18px; fill: var(--ivory); }
 
-.territories { list-style: none; margin: 0; padding: 0; counter-reset: t; display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(2rem, 5vw, 5rem); }
-.territory { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0 1rem; padding-block: 2.2rem; border-top: 1px solid var(--rule); }
-.territory:nth-child(even) { transform: translateY(clamp(0rem, 4vw, 4rem)); }
+.collection-intro { max-width: 46rem; margin: 0 0 clamp(2.5rem, 5vw, 4rem); padding-left: 5.5rem; }
+.collection-kicker { font-family: var(--mono); font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--orchid); margin-bottom: 1rem; }
+.collection-title { font-size: var(--step-3); font-weight: 300; letter-spacing: .01em; margin-bottom: 1.2rem; }
+.collection-lines { font-size: var(--step-1); line-height: 1.5; color: var(--ivory); margin-bottom: 1rem; }
+.collection-statement { font-style: italic; color: var(--orchid); margin: 0; }
+
+.territories { list-style: none; margin: 0; padding: 0; counter-reset: t; }
+.territory { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0 1rem; padding-block: clamp(2.2rem, 4vw, 3.5rem); border-top: 1px solid var(--rule); }
+.t-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 clamp(2rem, 5vw, 5rem); align-items: start; }
+.t-detail > p:first-child { margin-top: .35rem; }
 .t-num { font-family: var(--mono); font-size: var(--step-2); color: var(--orchid); line-height: 1; margin: .2rem 0 0; }
 .territory h3 { margin-bottom: .6rem; }
 .t-scope { color: var(--ink-2); font-style: italic; }
@@ -439,9 +446,35 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--orchid);
 .t-trace span { color: var(--orchid); letter-spacing: .08em; text-transform: uppercase; font-size: .9em; }
 .t-rel { font-size: .97em; color: var(--ink-2); margin: 0; padding-top: .9rem; border-top: 1px dashed var(--rule); }
 .t-rel span { display: block; font-family: var(--mono); font-size: .6875rem; letter-spacing: .14em; text-transform: uppercase; color: var(--orchid); margin-bottom: .3rem; }
-@media (max-width: 55.99em) {
-  .territories { grid-template-columns: 1fr; }
-  .territory:nth-child(even) { transform: none; }
+
+/* Visual collection: artworks sit with the territory they interpret. Layouts vary per territory. */
+.t-works { grid-column: 1 / -1; display: grid; gap: clamp(1.5rem, 3vw, 3rem); margin-top: clamp(2rem, 4vw, 3.25rem); align-items: start; }
+.t-works--pair { grid-template-columns: 1fr 1fr; }
+.t-works--single { grid-column: 2 / -1; grid-template-columns: 1fr; }
+.t-works--asym { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.t-works--asym .work--minor { margin-top: clamp(3rem, 9vw, 8rem); }
+.t-works--asym-rev { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.t-works--asym-rev .work--minor { margin-top: clamp(3rem, 9vw, 8rem); }
+.work { margin: 0; }
+.work img { display: block; width: 100%; height: auto; background: var(--deep); }
+.work figcaption { display: flex; flex-direction: column; gap: .3rem; margin-top: 1rem; max-width: 34rem; }
+.t-works--single .work { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(1.5rem, 3vw, 3rem); align-items: end; }
+.t-works--single figcaption { margin: 0; padding-bottom: .5rem; }
+.w-title { font-family: var(--serif); font-size: var(--step-1); line-height: 1.25; color: var(--ivory); }
+.w-caption { font-style: italic; color: var(--mist); line-height: 1.45; }
+.w-note { font-size: var(--step--1); line-height: 1.55; color: var(--ink-2); margin-top: .35rem; }
+
+@media (max-width: 63.99em) {
+  .t-body { grid-template-columns: 1fr; }
+  .t-detail > p:first-child { margin-top: 1rem; }
+  .t-works--single { grid-column: 1 / -1; }
+  .t-works--single .work { display: block; }
+  .t-works--single figcaption { margin-top: 1rem; padding: 0; }
+}
+@media (max-width: 47.99em) {
+  .t-works--pair, .t-works--asym, .t-works--asym-rev { grid-template-columns: 1fr; gap: 2.5rem; }
+  .t-works--asym .work--minor, .t-works--asym-rev .work--minor { margin-top: 0; }
+  .collection-intro { padding-left: 0; }
 }
 @media (max-width: 40em) {
   .territory { grid-template-columns: 1fr; }
