@@ -2,5 +2,35 @@
 # ONLY the paths listed here are copied into the deployment output directory (dist/).
 # One repository-relative file path per line. Directories and globs are not accepted.
 # Never list anything under archive/, design/, docs/, build/, deploy/ or .github/.
-# Add the homepage (e.g. index.html) here when it exists.
+
+# Page and discovery
+index.html
+robots.txt
+sitemap.xml
+favicon.svg
+favicon-32.png
+apple-touch-icon.png
+_headers
+
+# Styles and script
+assets/css/site.css
+assets/js/site.js
+
+# Fonts (SIL Open Font License 1.1; licence texts ship alongside)
+assets/fonts/source-serif-4-latin-var.woff2
+assets/fonts/source-serif-4-latin-var-italic.woff2
+assets/fonts/source-serif-4-greek-400.woff2
+assets/fonts/ibm-plex-mono-latin-400.woff2
+assets/fonts/OFL-SourceSerif4.txt
+assets/fonts/OFL-IBMPlexMono.txt
+
+# Images
 assets/og/sciographic-social-v1.jpg
+assets/img/sciographic-hero-wide-2752.avif
+assets/img/sciographic-hero-wide-2752.webp
+assets/img/sciographic-hero-wide-1600.avif
+assets/img/sciographic-hero-wide-1600.webp
+assets/img/sciographic-hero-narrow-1120.avif
+assets/img/sciographic-hero-narrow-1120.webp
+assets/img/sciographic-hero-narrow-760.avif
+assets/img/sciographic-hero-narrow-760.webp
