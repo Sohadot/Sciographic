@@ -134,3 +134,29 @@ jobs:
           assert p.ld, 'structured data missing'
           print('OK', len(p.refs), 'references,', len(p.ids), 'ids,', len(p.ld), 'JSON-LD block(s)')
           PY
+
+  deploy-pages:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [repository-guard, verify-approved-image, deployment-isolation, site-checks]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: sciographic-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Assemble public artifact
+        run: sh deploy/assemble-public.sh
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - name: Deploy approved public artifact
+        id: deployment
+        uses: actions/deploy-pages@v4
