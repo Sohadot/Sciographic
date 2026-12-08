@@ -1,0 +1,16 @@
+# Sciographic.com — every file tracked in this repository must match one of these patterns
+# (extended regular expressions, anchored, matched against repository-relative paths).
+# Internal documents, research, QA reports, provenance records and artwork masters are kept in the
+# private Google Drive environment and must never be added here. Extend this list only for public
+# website or engineering files, in a reviewed pull request.
+^\.gitattributes$
+^\.gitignore$
+^README\.md$
+^\.github/workflows/[a-z0-9-]+\.yml$
+^deploy/(README\.md|assemble-public\.sh|public-allowlist\.txt|tracked-paths\.txt|approved-assets\.sha256)$
+^(index\.html|robots\.txt|sitemap\.xml|_headers|favicon\.svg|favicon-32\.png|apple-touch-icon\.png)$
+^assets/css/[a-z0-9-]+\.css$
+^assets/js/[a-z0-9-]+\.js$
+^assets/fonts/[A-Za-z0-9-]+\.(woff2|txt)$
+^assets/img/sciographic-[a-z0-9-]+\.(avif|webp|jpg|png)$
+^assets/og/sciographic-social-v[0-9]+\.jpg$

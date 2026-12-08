@@ -1,27 +1,46 @@
-name: VIS-013 social identity
+name: Sciographic site
 on:
   pull_request:
-    paths:
-      - 'assets/og/**'
-      - 'archive/visuals/**'
-      - 'design/social/**'
-      - 'deploy/**'
-      - '.gitignore'
-      - '.github/workflows/social-card.yml'
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  verify-approved-image:
-    # Guards the owner-approved raster: any change to either file fails this job
-    # until design/social/VIS-013.sha256 and the provenance register are updated deliberately.
+  repository-guard:
+    # Every tracked file must match deploy/tracked-paths.txt. Internal material (documents, research,
+    # QA reports, provenance records, artwork masters) belongs in the private Google Drive environment.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Verify SHA-256 checksums (v1.1 derivative, v1.1 master, original v1.0 master)
-        run: sha256sum -c design/social/VIS-013.sha256
-      - name: Verify JPEG format, dimensions and absence of metadata segments
+      - name: Tracked files match the public path allowlist
         run: |
+          grep -v '^#' deploy/tracked-paths.txt | sed '/^$/d' > /tmp/patterns
+          if git ls-files | grep -Evf /tmp/patterns; then
+            echo "::error::The files above are not allowed in this repository (see deploy/tracked-paths.txt)."; exit 1
+          fi
+      - name: No large or master-like binaries
+        run: |
+          fail=0
+          for f in $(git ls-files); do
+            s=$(stat -c %s "$f")
+            if [ "$s" -gt 1500000 ]; then echo "::error file=$f::$s bytes exceeds the 1.5 MB public-asset limit"; fail=1; fi
+            case "$f" in *master*|*/qa/*|*QA-*|*provenance*|*PROVENANCE*) echo "::error file=$f::internal-looking path"; fail=1;; esac
+          done
+          exit $fail
+
+  verify-approved-image:
+    # Guards the owner-approved social image: any change fails until deploy/approved-assets.sha256 is updated deliberately.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify SHA-256 of the approved social image
+        run: |
+          sha256sum -c deploy/approved-assets.sha256
+          grep -q '^783d40cb07acf00c3dcdcf0a52859a7e669e1ace97cfa857a130273e1b95d0ae  assets/og/sciographic-social-v1.jpg$' deploy/approved-assets.sha256
+      - name: Verify JPEG format, dimensions, MIME type and absence of metadata segments
+        run: |
+          test "$(file -b --mime-type assets/og/sciographic-social-v1.jpg)" = image/jpeg
           python3 - <<'PY'
           import pathlib, struct
           b = pathlib.Path('assets/og/sciographic-social-v1.jpg').read_bytes()
@@ -40,43 +59,9 @@ jobs:
           assert len(b) < 500_000, len(b)
           print('OK', size, len(b), 'bytes')
           PY
-      - name: Verify metadata snippet references the approved image
-        run: |
-          f=design/social/sciographic-head-meta.html
-          test "$(grep -c 'https://sciographic.com/assets/og/sciographic-social-v1.jpg' $f)" -eq 3
-          grep -q 'og:image:type" content="image/jpeg"' $f
-          grep -q 'og:image:width" content="1200"' $f
-          grep -q 'og:image:height" content="630"' $f
-          ! grep -q 'sciographic-social-v1.png' $f
-
-  reproduce-v1-1:
-    # Re-derives the v1.1 master from the untouched original master, and the JPEG from the v1.1 master,
-    # and compares decoded pixels with the committed files.
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-      - name: Install pinned image libraries
-        run: pip install numpy==2.5.3 pillow==13.0.0
-      - name: Reproduce v1.1 typographic correction and derivative
-        run: |
-          mkdir -p build
-          python3 design/social/tools/vis013_v1_1_correct_typography.py archive/visuals/VIS-013-master.png build/v1.1-master.png
-          python3 design/social/tools/vis013_make_derivative.py archive/visuals/VIS-013-v1.1-master.png build/derivative.jpg
-          python3 - <<'PY'
-          import numpy as np
-          from PIL import Image
-          def px(p): return np.asarray(Image.open(p)).astype(int)
-          d1 = np.abs(px('build/v1.1-master.png') - px('archive/visuals/VIS-013-v1.1-master.png')).max()
-          d2 = np.abs(px('build/derivative.jpg') - px('assets/og/sciographic-social-v1.jpg')).max()
-          print('max pixel difference: master', d1, '| derivative', d2)
-          assert d1 <= 1 and d2 <= 1
-          PY
 
   deployment-isolation:
-    # The public artifact is assembled from deploy/public-allowlist.txt only; archive/, design/, docs/, build/ never ship.
+    # The public artifact is assembled from deploy/public-allowlist.txt only.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -89,21 +74,63 @@ jobs:
           test -f dist/assets/og/sciographic-social-v1.jpg
           cmp dist/assets/og/sciographic-social-v1.jpg assets/og/sciographic-social-v1.jpg
 
-  render-svg-alternative:
-    # Historical vector alternative only. Output is a CI artifact under build/,
-    # never assets/og/, so it cannot overwrite the approved social image.
+  site-checks:
+    # The homepage as shipped from dist/: valid HTML, every local reference resolves inside dist/,
+    # Open Graph and X metadata in the initial HTML point to the approved image, structured data parses.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Install renderer
-        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin fonts-dejavu-core
-      - name: Render PNG
-        run: |
-          mkdir -p build
-          rsvg-convert -w 1200 -h 630 design/social/sciographic-social-v1.svg -o build/sciographic-social-v1-svg-alternative.png
-          python3 -c "import struct,pathlib; p=pathlib.Path('build/sciographic-social-v1-svg-alternative.png'); b=p.read_bytes(); assert b[:8]==bytes.fromhex('89504e470d0a1a0a'); assert struct.unpack('>II',b[16:24])==(1200,630); print(len(b))"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/setup-node@v4
         with:
-          name: sciographic-social-v1-svg-alternative
-          path: build/sciographic-social-v1-svg-alternative.png
-          if-no-files-found: error
+          node-version: '22'
+      - name: Assemble public artifact
+        run: sh deploy/assemble-public.sh
+      - name: Validate HTML
+        run: npx --yes html-validate@11.27.0 dist/index.html
+      - name: Local references, social metadata, discovery files and structured data
+        run: |
+          python3 - <<'PY'
+          import html.parser, json, pathlib, re, urllib.parse
+          root = pathlib.Path('dist'); page = (root / 'index.html').read_text(encoding='utf-8')
+          class P(html.parser.HTMLParser):
+              def __init__(s):
+                  super().__init__(); s.refs, s.ids, s.meta, s.ld, s._ld = [], set(), {}, [], False
+              def handle_starttag(s, tag, a):
+                  a = dict(a)
+                  if 'id' in a: s.ids.add(a['id'])
+                  for k in ('href', 'src', 'srcset'):
+                      if a.get(k): s.refs += [x.strip().split(' ')[0] for x in a[k].split(',')] if k == 'srcset' else [a[k]]
+                  if tag == 'meta' and (a.get('property') or a.get('name')): s.meta[a.get('property') or a.get('name')] = a.get('content')
+                  s._ld = tag == 'script' and a.get('type') == 'application/ld+json'
+              def handle_data(s, d):
+                  if s._ld: s.ld.append(d)
+              def handle_endtag(s, tag): s._ld = False
+          p = P(); p.feed(page)
+          bad = []
+          for r in p.refs:
+              u = urllib.parse.urlparse(r)
+              if u.scheme in ('http', 'https', 'mailto'):
+                  if u.netloc == 'sciographic.com' and u.path not in ('', '/') and not (root / u.path.lstrip('/')).is_file(): bad.append(r)
+                  continue
+              if r.startswith('#'):
+                  if r[1:] and r[1:] not in p.ids: bad.append(r)
+                  continue
+              if not (root / u.path.lstrip('/')).is_file(): bad.append(r)
+          css = (root / 'assets/css/site.css').read_text()
+          bad += [m for m in re.findall(r'url\("?([^")]+)', css) if not (root / m.lstrip('/')).is_file()]
+          assert not bad, f'unresolved references: {bad}'
+          img = 'https://sciographic.com/assets/og/sciographic-social-v1.jpg'
+          m = p.meta
+          assert m['og:image'] == img and m.get('og:image:secure_url') == img and m['twitter:image'] == img, 'social image'
+          assert m['og:image:width'] == '1200' and m['og:image:height'] == '630' and m['og:image:type'] == 'image/jpeg'
+          assert m['og:url'] == 'https://sciographic.com/' and m['twitter:card'] == 'summary_large_image'
+          assert m.get('og:image:alt') and m.get('twitter:image:alt') and m.get('og:title') and m.get('twitter:title')
+          assert '<link rel="canonical" href="https://sciographic.com/">' in page
+          assert 'href="mailto:agent@sohadot.com' in page, 'acquisition contact'
+          robots = (root / 'robots.txt').read_text()
+          assert 'Sitemap: https://sciographic.com/sitemap.xml' in robots and not re.search(r'(?m)^Disallow:\s*/\s*$', robots)
+          assert '<loc>https://sciographic.com/</loc>' in (root / 'sitemap.xml').read_text()
+          for block in p.ld: json.loads(block)
+          assert p.ld, 'structured data missing'
+          print('OK', len(p.refs), 'references,', len(p.ids), 'ids,', len(p.ld), 'JSON-LD block(s)')
+          PY
