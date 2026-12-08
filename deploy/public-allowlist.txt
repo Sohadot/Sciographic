@@ -78,3 +78,9 @@ assets/images/collection/vis-011b-incomplete-evidence-480.avif
 assets/images/collection/vis-011b-incomplete-evidence-480.webp
 assets/images/collection/vis-011b-incomplete-evidence-800.avif
 assets/images/collection/vis-011b-incomplete-evidence-800.webp
+assets/images/collection/vis-009a-sculpting-with-light-480.avif
+assets/images/collection/vis-009a-sculpting-with-light-480.webp
+assets/images/collection/vis-009a-sculpting-with-light-800.avif
+assets/images/collection/vis-009a-sculpting-with-light-800.webp
+assets/images/collection/vis-009a-sculpting-with-light-1065.avif
+assets/images/collection/vis-009a-sculpting-with-light-1065.webp

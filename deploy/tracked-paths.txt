@@ -14,4 +14,4 @@
 ^assets/fonts/[A-Za-z0-9-]+\.(woff2|txt)$
 ^assets/img/sciographic-[a-z0-9-]+\.(avif|webp|jpg|png)$
 ^assets/og/sciographic-social-v[0-9]+\.jpg$
-^assets/images/collection/vis-0(0[0-9]|1[0-2])[ab]?-[a-z]+(-[a-z]+)*-(480|800|1152|1600)\.(avif|webp)$
+^assets/images/collection/vis-0(0[0-9]|1[0-2])[ab]?-[a-z]+(-[a-z]+)*-(480|800|1065|1152|1600)\.(avif|webp)$
