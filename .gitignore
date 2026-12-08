@@ -1,3 +1,15 @@
 # Deployment output and CI render output are generated, never committed.
 dist/
 build/
+
+# Internal material belongs in the private Google Drive environment, never in this repository.
+# These rules only prevent accidents; CI (job repository-guard) enforces the tracked-path allowlist.
+/archive/
+/docs/
+/design/
+/internal/
+*-master.png
+*-master.tif
+*-master.tiff
+*.psd
+*.kra

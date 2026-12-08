@@ -1,7 +1,6 @@
 # Deployment isolation — Sciographic.com
 
-`.gitattributes export-ignore` affects only `git archive`. It does **not** stop GitHub Pages or
-Cloudflare Pages from publishing files, so isolation is enforced by building a dedicated output directory.
+Only `dist/` is ever published. It is built from an explicit allowlist; nothing else in the repository ships.
 
 ## Strategy: explicit allowlist → `dist/`
 
@@ -34,5 +33,13 @@ in-page anchors) resolves inside `dist/`, that the Open Graph / X metadata in th
 Forbidden configurations: publishing from the repository root, from `main` / `docs/` via branch-based Pages,
 or any build output directory other than `dist`.
 
-After the first deployment, confirm isolation live: `https://sciographic.com/archive/visuals/VIS-013-master.png`,
-`/design/social/README.md` and `/docs/provenance/VISUAL-ASSET-PROVENANCE-REGISTER.md` must return 404.
+After the first deployment, confirm isolation live: `/deploy/README.md`, `/deploy/public-allowlist.txt` and
+`/.github/workflows/social-card.yml` must return 404.
+
+## Repository content rule
+
+Deployment isolation is not information protection. This repository holds only public website and engineering files:
+CI job `repository-guard` fails if any tracked file does not match `deploy/tracked-paths.txt`, if a file exceeds
+1.5 MB, or if a path looks like a master, QA or provenance record. Internal documents, research, QA reports,
+provenance records and artwork masters are kept in the private Google Drive environment.
+The approved social image is pinned by `deploy/approved-assets.sha256` (job `verify-approved-image`).
